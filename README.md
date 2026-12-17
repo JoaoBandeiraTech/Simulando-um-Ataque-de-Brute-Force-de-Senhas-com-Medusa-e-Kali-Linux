@@ -128,3 +128,50 @@ Neste cenário, a credencial válida confirmada para o DVWA foi **`admin`** / **
 
 ---
 
+## Cenário 3: Enumeração e Ataque em Ambiente Corporativo (SMB)
+
+Em um cenário corporativo mal configurado, é possível enumerar usuários válidos na rede antes mesmo de iniciar a quebra de senhas, reduzindo drasticamente o tempo do ataque e aumentando a chance de sucesso com senhas comuns.
+
+### 1. Reconhecimento
+
+Utilizei a ferramenta **`enum4linux`** para enumerar usuários locais/de domínio, RIDs e detalhes de contas via SMB/NetBIOS. Também utilizei o comando `tee` para salvar a saída no arquivo `enum4_output.txt` e facilitar a visualização:
+
+```bash
+enum4linux 10.0.2.3 | tee enum4_output.txt
+```
+
+![Lista de usuários e RIDs enumerados pelo enum4linux na máquina alvo](images/Enum4_Lista_de_usuarios.png)
+
+### 2. Preparação
+
+Com a lista de usuários extraída, criei a *wordlist* `usuario_smb.txt` contendo contas reais obtidas na enumeração e a *wordlist* `senha_smb.txt` com senhas comuns:
+
+```bash
+echo -e "user\nlp\nroot\nmsfadmin" > usuario_smb.txt
+echo -e "pass\npassword\n123456\npass123\nmsfadmin" > senha_smb.txt
+```
+
+*(Nota: na captura abaixo, faltou o caractere `n` em `\npass123` ao digitar o comando no terminal, gerando `123456\pass123` no arquivo — o comando acima já está corrigido.)*
+
+![Criação das wordlists usuario_smb.txt e senha_smb.txt no terminal](images/Wordlists_SMB.png)
+
+### 3. Ataque
+
+Em seguida, utilizei o Medusa com o módulo `smbnt` para testar as combinações contra o serviço SMB (`-t 2` define threads por host e `-T 50` limita threads totais):
+
+```bash
+medusa -h 10.0.2.3 -U usuario_smb.txt -P senha_smb.txt -M smbnt -t 2 -T 50
+```
+
+![Execução do Medusa com módulo smbnt identificando acesso válido para msfadmin](images/Medusa_SMB.png)
+
+O ataque identificou acesso válido para o usuário **`msfadmin`** com a senha **`msfadmin`**. Para validar as credenciais, listei os compartilhamentos SMB disponíveis na máquina alvo usando o `smbclient`:
+
+```bash
+smbclient -L //10.0.2.3 -U msfadmin
+```
+
+![Listagem de compartilhamentos SMB obtida após autenticação com smbclient](images/SMB_Login.png)
+
+---
+
