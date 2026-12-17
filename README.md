@@ -175,3 +175,12 @@ smbclient -L //10.0.2.3 -U msfadmin
 
 ---
 
+## Recomendações de Mitigação e Defesa
+
+Para proteger ambientes reais contra os ataques demonstrados neste laboratório, recomenda-se aplicar as seguintes contramedidas:
+
+- **Política de senhas fortes:** Exigir senhas longas, complexas e únicas, além de alterar imediatamente quaisquer credenciais padrão de fábrica ou de instalação (`msfadmin`, `admin:password`).
+- **Bloqueio de contas e *Rate Limiting*:** Limitar tentativas consecutivas de login e utilizar ferramentas como **Fail2ban** ou WAF para bloquear IPs após falhas repetidas em SSH, FTP e aplicações web.
+- **Autenticação Multifator (MFA):** Adicionar uma segunda camada de verificação reduz drasticamente o impacto mesmo quando uma senha é comprometida.
+- **Hardening de serviços legados:** Desabilitar serviços não criptografados (como FTP simples, preferindo SFTP/SCP), restringir o SMBv1 e bloquear enumeração anônima (*Null Session*) via Samba/Windows.
+- **Segurança em formulários web:** Implementar tokens anti-CSRF válidos por requisição, CAPTCHA após múltiplas falhas e respostas HTTP consistentes para dificultar automação.
