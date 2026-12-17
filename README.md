@@ -1,1 +1,61 @@
+Simulação de Ataques
+
 # Simulando-um-Ataque-de-Brute-Force-de-Senhas-com-Medusa-e-Kali-Linux
+
+⚠️ Todos os testes e procedimentos conduzidos nesse projeto foram feitos para fins didaticos e educativos em ambinte controlado e seguro.
+
+Objetivo: Testar a veracidade de senhas.
+
+Ambiente e Ferramentas utilizadas:
+
+Maquina Atacante: Kali Linux [ip:10.0.2.15]
+Maquina Alvo: Mestasploitable[ip: 10.0.2.3]
+Ferramentas: Nmap, Medusa, DVWA
+
+Ataque
+
+### 1. Reconhecimento
+
+Primeiro passo reconhecer o ambiente, modelagem e a conectividade com a rede alvo, para isso utilizaremos a ferramenta NMAP para mapear a rede,para uma busca mais objetiva limitei a varredura apenas para as portas 21,22,80,445 e 139 que coorrespondem respectivamente aos protocolos FTP, SSH, HTTP e SMB.
+
+Testar conectividade
+'''bash
+ping 10.0.2.3
+'''
+
+Mapear
+'''bash
+ #nmap -sV -p 21,22,80,445,139 10.0.2.3
+'''
+
+![images/NMAP.png](images/NMAP.png)
+
+### 2. Preparação
+
+Após o mapeamente da rede foi verificado que todas as portas varridas encontram-se abertas para conexão, porém solicitam crendenciais para o acesso, nesse caso criei wordlists de usuarios e senhas mais comuns e armazenei nos arquivos usuario.txt e senha.txt respectivamente.
+
+'''bash
+ echo -e "usuario\nadm\nmsf\nhost\nnmsfadmin\nuser" > usuario.txt
+ 
+echo -e "nmsfadimin\npass\nsenha123\npassword321\npass123\n123" > senha.txt
+'''
+### 3. Ataque
+Após a criação das wordlists com Senhas e usuarios, testei no protocolo ftp as combinações para cada uma utilizando a ferramenta medusa.
+
+'''bash
+#medusa -h 10.0.2.3 -U usuario.txt -P senha.txt -M ftp -t 6
+'''
+![images/Medusa.png](images/Medusa.png)
+
+Após varias tentativas o MEDUSA retornou credenciais validas para acesso:
+
+USUARIO: msfadmin
+SENHA: msfadmin
+
+Para realmente verificar se as credenciais são validas, iremos inserir na conexão com o ftp da maquina alvo.
+
+![images/ftp.png](images/ftp.png)
+
+Acesso concedido a maquina, o ataque foi um sucesso!
+
+
