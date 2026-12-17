@@ -25,49 +25,61 @@
 
 ---
 
+## Cenário 1: Ataque de Brute Force em FTP
+
 ### 1. Reconhecimento
 
-Primeiro passo reconhecer o ambiente, modelagem e a conectividade com a rede alvo, para isso utilizaremos a ferramenta NMAP para mapear a rede,para uma busca mais objetiva limitei a varredura apenas para as portas 21,22,80,445 e 139 que coorrespondem respectivamente aos protocolos FTP, SSH, HTTP e SMB.
+O primeiro passo é verificar a conectividade com o host alvo e mapear os serviços expostos na rede. Para uma varredura mais objetiva com o **Nmap**, limitei a análise às portas `21` (FTP), `22` (SSH), `80` (HTTP), `139` e `445` (NetBIOS/SMB).
 
-Testar conectividade
-'''bash
+Testar conectividade com o alvo:
+
+```bash
 ping 10.0.2.3
-'''
+```
 
-Mapear
-'''bash
- #nmap -sV -p 21,22,80,445,139 10.0.2.3
-'''
+Mapear serviços e versões nas portas selecionadas (`-sV` detecta versões e `-p` define as portas):
 
-![images/NMAP.png](images/NMAP.png)
+```bash
+nmap -sV -p 21,22,80,445,139 10.0.2.3
+```
+
+![Resultado do ping e varredura de portas e serviços com Nmap no alvo 10.0.2.3](images/NMAP.png)
 
 ### 2. Preparação
 
-Após o mapeamente da rede foi verificado que todas as portas varridas encontram-se abertas para conexão, porém solicitam crendenciais para o acesso, nesse caso criei wordlists de usuarios e senhas mais comuns e armazenei nos arquivos usuario.txt e senha.txt respectivamente.
+Após o mapeamento, foi verificado que todas as portas analisadas encontram-se abertas e os serviços solicitam autenticação. Para o teste, criei duas *wordlists* simples contendo nomes de usuários e senhas comuns, armazenadas em `usuario.txt` e `senha.txt`:
 
-'''bash
- echo -e "usuario\nadm\nmsf\nhost\nnmsfadmin\nuser" > usuario.txt
- 
-echo -e "nmsfadimin\npass\nsenha123\npassword321\npass123\n123" > senha.txt
-'''
+```bash
+echo -e "usuario\nadm\nmsf\nhost\nmsfadmin\nuser" > usuario.txt
+echo -e "msfadmin\npass\nsenha123\npassword321\npass123\n123" > senha.txt
+```
+
 ### 3. Ataque
-Após a criação das wordlists com Senhas e usuarios, testei no protocolo ftp as combinações para cada uma utilizando a ferramenta medusa.
 
-'''bash
-#medusa -h 10.0.2.3 -U usuario.txt -P senha.txt -M ftp -t 6
-'''
-![images/Medusa.png](images/Medusa.png)
+Com as *wordlists* prontas, executei o **Medusa** contra o serviço FTP utilizando 6 threads simultâneas:
 
-Após varias tentativas o MEDUSA retornou credenciais validas para acesso:
+```bash
+medusa -h 10.0.2.3 -U usuario.txt -P senha.txt -M ftp -t 6
+```
 
-USUARIO: msfadmin
-SENHA: msfadmin
+- `-h`: endereço IP do alvo
+- `-U`: arquivo com a lista de usuários
+- `-P`: arquivo com a lista de senhas
+- `-M`: módulo do protocolo alvo (`ftp`)
+- `-t`: número de conexões paralelas (threads)
 
-Para realmente verificar se as credenciais são validas, iremos inserir na conexão com o ftp da maquina alvo.
+![Execução do Medusa contra o serviço FTP encontrando as credenciais msfadmin](images/Medusa.png)
 
-![images/ftp.png](images/ftp.png)
+Após testar as combinações, o Medusa retornou uma credencial válida:
 
-Acesso concedido a maquina, o ataque foi um sucesso!
+- **Usuário:** `msfadmin`
+- **Senha:** `msfadmin`
+
+Para confirmar o acesso, realizei a autenticação diretamente no servidor FTP da máquina alvo:
+
+![Validação do login no serviço FTP utilizando usuário e senha msfadmin](images/ftp.png)
+
+Acesso concedido à máquina alvo com sucesso.
 
 
 # Simulando um Ataque de Brute Force de Senhas em Formulario Web
